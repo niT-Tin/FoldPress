@@ -1,35 +1,42 @@
 # FoldPress
 
-[简体中文](README.md) · [Installation](#installation) · [Command line](#command-line) · [Hardware acceleration](#hardware-acceleration) · [MIT license](LICENSE)
+[简体中文](README.md) · [Desktop](#desktop) · [Command line](#command-line) · [Hardware acceleration](#hardware-acceleration) · [Install from source](#install-from-source) · [MIT license](LICENSE)
 
-FoldPress is an offline batch compressor for Linux. Drop videos, images, GIFs, PDFs and EPUBs into one queue, or process a directory from the command line. Both interfaces use the same encoding engine. The app keeps the original files.
+FoldPress compresses videos, images, GIFs, PDFs and EPUBs in batches on Linux. It works offline and keeps your originals.
 
-![FoldPress desktop with a file drop area, quality selector and GPU toggle](preview.png)
+## [Download FoldPress v1.1.0 AppImage](https://github.com/niT-Tin/FoldPress/releases/download/v1.1.0/FoldPress-1.1.0-x86_64.AppImage)
 
-The desktop interface and CLI messages are currently in Simplified Chinese.
+**Linux x86_64** (glibc, Wayland or X11) · 127.5 MiB · [SHA-256 checksum](https://github.com/niT-Tin/FoldPress/releases/download/v1.1.0/FoldPress-1.1.0-x86_64.AppImage.sha256) · [All releases](https://github.com/niT-Tin/FoldPress/releases)
 
-## Installation
-
-Install Python 3.11 or newer with virtual environment support, plus FFmpeg with both `ffmpeg` and `ffprobe`. The Qt desktop app needs a working graphical session. Run these commands from the root of a clone or extracted source archive.
+The AppImage includes Python, Qt, FFmpeg and Ghostscript. In your file manager, open the downloaded file’s properties, allow execution and double-click the file to launch it. You can also run these commands in the download directory.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-foldpress --doctor
-foldpress
+chmod +x FoldPress-1.1.0-x86_64.AppImage
+./FoldPress-1.1.0-x86_64.AppImage
 ```
 
-Run `./install-user` from the project root if you want a launcher in your desktop menu and a command in `~/.local/bin`. The installer stops if either entry already exists. Use an ASCII directory path without spaces and keep the checkout and its virtual environment in place.
+The app and CLI use Simplified Chinese. Make sure your system has a Chinese font installed.
 
-| Feature | Optional dependency | Fallback |
-| --- | --- | --- |
-| H.264 and H.265 hardware encoding | VA-API driver and compatible FFmpeg build | CPU encoding |
-| PDF compression | Ghostscript (`gs`) | The task reports an error and the queue continues |
-| PNG quantization | `pngquant` | Pillow palette |
-| GIF encoding | `gifski` | FFmpeg palette filters |
+Drag files or folders into the window, select **均衡** (Balanced) and click **开始压缩** (Start compression) or press `Ctrl+Enter`. FoldPress saves compressed copies next to the originals by default.
 
-Use `foldpress --doctor` to inspect available programs, software encoders and hardware encoding probes. A missing optional encoder only affects the features that depend on it.
+If FUSE is unavailable, run the `chmod` command above, then use this command to extract and launch the app.
+
+```bash
+./FoldPress-1.1.0-x86_64.AppImage --appimage-extract-and-run
+```
+
+<details>
+<summary>Verify the download</summary>
+
+Save the SHA-256 checksum file linked above next to the AppImage and run this command in the same directory.
+
+```bash
+sha256sum -c FoldPress-1.1.0-x86_64.AppImage.sha256
+```
+
+</details>
+
+![FoldPress desktop with a file drop area, quality selector and GPU toggle](preview.png)
 
 ## Desktop
 
@@ -43,6 +50,8 @@ Output goes next to the source unless you choose a destination. A file called `c
 If a same-format encode without extra transformations saves no space, the original is kept alone. Format conversion, resizing and muting can produce larger outputs. Use `--keep-larger` to always save a copy.
 
 ## Command line
+
+To use the AppImage, run the examples from the directory containing it and replace `foldpress` with `./FoldPress-1.1.0-x86_64.AppImage`.
 
 Run `foldpress` without arguments to open the desktop app. Paths start compression immediately unless you include `--gui`.
 
@@ -76,6 +85,29 @@ Video size targets use software bitrate control. For ordinary quality presets, G
 - JPEG, PNG, WebP, AVIF, BMP and single-page TIFF are supported. Transparent images are flattened onto white for JPEG. Animated WebP, APNG and multipage TIFF are rejected. GIF output defaults to at most 20 fps.
 - Rewriting PDFs can affect forms, transparency, annotations and digital signatures. Check the output before sharing. EPUB processing replaces images only when smaller and rejects encryption declarations.
 - Preferences, the destination and pending paths are stored locally in Qt settings, typically `~/.config/FoldPress/FoldPress.conf`. Clear the queue to remove pending paths. Review diagnostic output for private paths and device names before sharing it.
+
+## Install from source
+
+Install Python 3.11 or newer with virtual environment support, plus FFmpeg with both `ffmpeg` and `ffprobe`. The Qt desktop app needs a working graphical session. Run these commands from the root of a clone or extracted source archive.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+foldpress --doctor
+foldpress
+```
+
+Run `./install-user` from the project root if you want a launcher in your desktop menu and a command in `~/.local/bin`. The installer stops if either entry already exists. Use an ASCII directory path without spaces and keep the checkout and its virtual environment in place.
+
+| Feature | Optional dependency | Fallback |
+| --- | --- | --- |
+| H.264 and H.265 hardware encoding | VA-API driver and compatible FFmpeg build | CPU encoding |
+| PDF compression | Ghostscript (`gs`) | The task reports an error and the queue continues |
+| PNG quantization | `pngquant` | Pillow palette |
+| GIF encoding | `gifski` | FFmpeg palette filters |
+
+Use `foldpress --doctor` to inspect available programs, software encoders and hardware encoding probes. A missing optional encoder only affects the features that depend on it.
 
 ## Development
 

@@ -1,39 +1,40 @@
 # FoldPress
 
-[English](README.en.md) · [快速安装](#快速安装) · [命令行](#命令行) · [GPU 加速](#gpu-加速) · [MIT 许可证](LICENSE)
+[English](README.en.md) · [桌面使用](#桌面使用) · [命令行](#命令行) · [GPU 加速](#gpu-加速) · [从源码安装](#从源码安装) · [MIT 许可证](LICENSE)
 
-FoldPress 是 Linux 上的本地批量压缩工具。把视频、图片、GIF、PDF 和 EPUB 一起拖进窗口，选好画质就能开始。也可以在终端里处理整个目录，读取每个文件的压缩结果。
+FoldPress 在 Linux 上批量压缩视频、图片、GIF、PDF 和 EPUB。所有文件都在本机处理，保留原件，无需联网或上传。
 
-**保留原件**。所有编码在本机完成，处理文件无需注册、联网或上传。
+## [下载 FoldPress v1.1.0 AppImage](https://github.com/niT-Tin/FoldPress/releases/download/v1.1.0/FoldPress-1.1.0-x86_64.AppImage)
 
-![FoldPress 桌面窗口，可拖入文件、选择画质并切换 GPU 加速](preview.png)
+**Linux x86_64**（glibc，Wayland 或 X11） · 127.5 MiB · [SHA-256 校验文件](https://github.com/niT-Tin/FoldPress/releases/download/v1.1.0/FoldPress-1.1.0-x86_64.AppImage.sha256) · [所有版本](https://github.com/niT-Tin/FoldPress/releases)
 
-## 快速安装
-
-需要 Linux、Python 3.11 或更高版本，以及提供 `ffmpeg` 和 `ffprobe` 的 FFmpeg。桌面界面使用 Qt 6，界面和命令行提示为简体中文。
-
-在克隆或解压后的项目根目录运行以下命令。
+AppImage 已包含 Python、Qt、FFmpeg 和 Ghostscript。下载后，在文件属性中勾选「允许作为程序执行」，然后双击启动。也可以在文件所在目录打开终端，运行以下命令。
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-foldpress --doctor
-foldpress
+chmod +x FoldPress-1.1.0-x86_64.AppImage
+./FoldPress-1.1.0-x86_64.AppImage
 ```
 
-如果系统没有 `venv` 模块，请先安装发行版提供的 Python 虚拟环境包。要从文件管理器或应用菜单启动，可在项目根目录执行 `./install-user`。脚本只为当前用户创建启动链接和桌面菜单项，发现已有入口会停止。安装目录需使用无空格的英文路径，安装后请保留项目目录和 `.venv`。
+将文件或文件夹拖进窗口，画质选「均衡」，点击「开始压缩」或按 `Ctrl+Enter`。压缩后的副本默认保存在原文件旁。
 
-### 按需安装的工具
+如果系统不支持 FUSE，设置好执行权限后，可用以下命令临时解包运行。
 
-| 功能 | 所需工具 | 缺少时的行为 |
-| --- | --- | --- |
-| H.264 / H.265 硬件编码 | 支持 VA-API 的 FFmpeg、显卡及驱动 | 尝试软件编码 |
-| PDF 压缩 | Ghostscript 的 `gs` | 此项报错，其余文件继续处理 |
-| PNG 调色板压缩 | `pngquant` | 使用 Pillow 调色板 |
-| GIF 编码 | `gifski` | 使用 FFmpeg 调色板 |
+```bash
+./FoldPress-1.1.0-x86_64.AppImage --appimage-extract-and-run
+```
 
-外部工具通过系统路径查找。运行 `foldpress --doctor` 可查看工具路径、可用编码器及显卡试编码结果。某个可选编码器缺失时，其他格式仍然可用。
+<details>
+<summary>如何校验下载的文件？</summary>
+
+将上方的 SHA-256 校验文件和 AppImage 放在同一目录，在该目录运行以下命令。
+
+```bash
+sha256sum -c FoldPress-1.1.0-x86_64.AppImage.sha256
+```
+
+</details>
+
+![FoldPress 桌面窗口，可拖入文件、选择画质并切换 GPU 加速](preview.png)
 
 ## 桌面使用
 
@@ -47,6 +48,8 @@ foldpress
 同格式、同编码且没有额外变换时，如果文件没有变小，默认只保留原件。转格式、缩放或静音等操作可能保留更大的结果。需要始终输出副本时可启用 `--keep-larger`。
 
 ## 命令行
+
+使用 AppImage 时，请在文件所在目录运行命令，并将下例中的 `foldpress` 换成 `./FoldPress-1.1.0-x86_64.AppImage`。
 
 不带参数启动桌面版。传入路径会直接压缩，添加 `--gui` 可先在窗口中查看待处理队列。
 
@@ -107,6 +110,33 @@ FoldPress 会对可访问的 `/dev/dri/renderD*` 设备逐一试编码，优先�
 桌面版使用 Qt 设置保存偏好、输出目录和未完成任务的文件路径，通常位于 `~/.config/FoldPress/FoldPress.conf`。恢复队列后需手动开始。清空队列会移除保存的待处理列表。
 
 `--metadata` 尝试保留修改时间和视频容器元数据。图片 EXIF 不保证保留。分享诊断信息前，请检查文件名、目录、工具路径和设备名称。
+
+## 从源码安装
+
+需要 Linux、Python 3.11 或更高版本，以及提供 `ffmpeg` 和 `ffprobe` 的 FFmpeg。桌面界面使用 Qt 6，界面和命令行提示为简体中文。
+
+在克隆或解压后的项目根目录运行以下命令。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+foldpress --doctor
+foldpress
+```
+
+如果系统没有 `venv` 模块，请先安装发行版提供的 Python 虚拟环境包。要从文件管理器或应用菜单启动，可在项目根目录执行 `./install-user`。脚本只为当前用户创建启动链接和桌面菜单项，发现已有入口会停止。安装目录需使用无空格的英文路径，安装后请保留项目目录和 `.venv`。
+
+### 按需安装的工具
+
+| 功能 | 所需工具 | 缺少时的行为 |
+| --- | --- | --- |
+| H.264 / H.265 硬件编码 | 支持 VA-API 的 FFmpeg、显卡及驱动 | 尝试软件编码 |
+| PDF 压缩 | Ghostscript 的 `gs` | 此项报错，其余文件继续处理 |
+| PNG 调色板压缩 | `pngquant` | 使用 Pillow 调色板 |
+| GIF 编码 | `gifski` | 使用 FFmpeg 调色板 |
+
+外部工具通过系统路径查找。运行 `foldpress --doctor` 可查看工具路径、可用编码器及显卡试编码结果。某个可选编码器缺失时，其他格式仍然可用。
 
 ## 开发与测试
 
