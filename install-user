@@ -1,0 +1,22 @@
+#!/bin/sh
+# Non-destructive per-user installation; leave all existing entries alone.
+set -eu
+app="$(dirname "$(readlink -f "$0")")"
+bin="$HOME/.local/bin"
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$bin" "$apps"
+for link in "$bin/foldpress" "$apps/foldpress.desktop"; do
+    if test -e "$link" || test -L "$link"; then
+        printf '%s\n' "已存在，停止安装：$link" >&2
+        exit 1
+    fi
+done
+test -x "$app/.venv/bin/python"
+test -x "$app/foldpress-linux"
+case "$app" in
+    *[!a-zA-Z0-9_./-]*) echo '安装目录需要使用无空格的英文路径' >&2; exit 1;;
+esac
+ln -s "$app/foldpress-linux" "$bin/foldpress"
+set -C
+sed "s|^Exec=.*|Exec=$app/foldpress-linux --gui %F|;s|^Icon=.*|Icon=$app/foldpress/icon.svg|" "$app/foldpress.desktop" > "$apps/foldpress.desktop"
+printf '%s\n' "$bin/foldpress" "$apps/foldpress.desktop"

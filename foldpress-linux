@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+base="$(dirname "$(readlink -f "$0")")"
+export PYTHONPATH="$base"
+exec "$base/.venv/bin/python" -P -m foldpress "$@"

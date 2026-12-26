@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=FoldPress
+GenericName=Local media compressor
+GenericName[zh_CN]=本地批量压缩
+Comment=Compress images, videos, GIF, PDF and EPUB files
+Comment[zh_CN]=批量压缩图片、视频、GIF、PDF 和 EPUB，保留原件
+Exec=foldpress --gui %F
+Icon=foldpress
+Categories=Utility;Archiving;Compression;
+Keywords=Compress;Video;Image;PDF;EPUB;GIF;压缩;
+Terminal=false
+StartupNotify=false
